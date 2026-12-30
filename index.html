@@ -1,0 +1,65 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тригонометрический круг</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}
+header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:18px}
+h2{font-size:20px;margin:24px 0 10px;color:#17697F}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}
+.card{background:#fff;border:1px solid #E4E0D6;border-radius:12px;padding:14px;margin-bottom:10px}
+.f{font-family:ui-monospace,Consolas,monospace;font-size:16px;color:#17697F;margin:4px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:10px 0}
+input[type=range]{width:220px}
+canvas{display:block;margin:0 auto;background:#fff;border:1px solid #E4E0D6;border-radius:12px}</style></head>
+<body><header><h1>Тригонометрический круг</h1><div class="sub">Единичная окружность: угол на слайдере, sin и cos вживую, значения в разных четвертях.</div></header>
+<main><div class="tabs" id="tabs"></div><div id="content"></div></main>
+<script>
+var tabs=document.getElementById('tabs'),content=document.getElementById('content');
+var tabsData=['Круг','Знаки','Таблица'];var cur=0;
+function renderTabs(){tabs.innerHTML='';tabsData.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.className=(i===cur?'on':'');b.onclick=function(){cur=i;render();};tabs.appendChild(b);});}
+function render(){renderTabs();var c=content;c.innerHTML='';
+ var W=420,H=420;
+ if(cur===0){var d=document.createElement('div');d.innerHTML='<h2>Единичная окружность</h2>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>угол: <input id="a" type="range" min="0" max="360" step="5" value="45"> <span id="av">45°</span></label>';
+  d.appendChild(row);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var a=parseFloat(document.getElementById('a').value);document.getElementById('av').textContent=a+'°';
+   var ar=a*Math.PI/180;var cx=210,cy=210,R=160;
+   ctx.clearRect(0,0,W,H);
+   ctx.strokeStyle='#E4E0D6';ctx.lineWidth=1;
+   ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle='#17262D';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(cx-R-20,cy);ctx.lineTo(cx+R+20,cy);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(cx,cy-R-20);ctx.lineTo(cx,cy+R+20);ctx.stroke();
+   var x=cx+Math.cos(ar)*R,y=cy-Math.sin(ar)*R;
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=2.5;
+   ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();
+   ctx.fillStyle='#B8471C';ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#17697F';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,cy);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,cy);ctx.stroke();
+   ctx.fillStyle='#17262D';ctx.font='14px sans-serif';
+   ctx.fillText('cos = '+Math.cos(ar).toFixed(2),x+8,cy+18);
+   ctx.fillText('sin = '+Math.sin(ar).toFixed(2),x+8,(y+cy)/2);
+   ctx.fillStyle='#5b6b73';ctx.font='12px sans-serif';
+   ctx.fillText('0°',cx+R+6,cy+4);ctx.fillText('90°',cx+4,cy-R-6);
+   ctx.fillText('180°',cx-R-24,cy+4);ctx.fillText('270°',cx+4,cy+R+16);}
+  document.getElementById('a').oninput=draw;draw();c.appendChild(d);}
+ else if(cur===1){var d=document.createElement('div');d.innerHTML='<h2>Знаки sin и cos по четвертям</h2>';
+  d.innerHTML+='<div class="card"><b>I четверть (0–90°):</b> sin > 0, cos > 0 — оба положительны.</div>';
+  d.innerHTML+='<div class="card"><b>II четверть (90–180°):</b> sin > 0, cos < 0 — синус положителен, косинус отрицателен.</div>';
+  d.innerHTML+='<div class="card"><b>III четверть (180–270°):</b> sin < 0, cos < 0 — оба отрицательны.</div>';
+  d.innerHTML+='<div class="card"><b>IV четверть (270–360°):</b> sin < 0, cos > 0 — синус отрицателен, косинус положителен.</div>';
+  d.innerHTML+='<div class="card"><b>Запомни:</b> sin — это y-координата, cos — x-координата точки на окружности. Знак зависит от четверти.</div>';
+  c.appendChild(d);}
+ else{var d=document.createElement('div');d.innerHTML='<h2>Значения</h2>';
+  d.innerHTML+='<div class="card"><table style="border-collapse:collapse;width:100%"><tr style="background:#f4f2ec"><th style="border:1px solid #E4E0D6;padding:6px">Угол</th><th style="border:1px solid #E4E0D6;padding:6px">sin</th><th style="border:1px solid #E4E0D6;padding:6px">cos</th></tr>';
+  var rows=[[0,0,1],[30,0.5,0.866],[45,0.707,0.707],[60,0.866,0.5],[90,1,0]];
+  rows.forEach(function(r){d.innerHTML+='<tr><td style="border:1px solid #E4E0D6;padding:6px">'+r[0]+'°</td><td style="border:1px solid #E4E0D6;padding:6px">'+r[1]+'</td><td style="border:1px solid #E4E0D6;padding:6px">'+r[2]+'</td></tr>';});
+  d.innerHTML+='</table></div>';
+  d.innerHTML+='<div class="card"><b>Формулы:</b> sin²α + cos²α = 1; sin(180°−α) = sin α; cos(180°−α) = −cos α.</div>';
+  c.appendChild(d);}
+}
+render();
+</script></body></html>
